@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Surprise</title>
+    <style>
+        :root { --bg: #0d0216; --pink: #ff4d8d; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: var(--bg); font-family: 'Arial', sans-serif; color: white; overflow: hidden; display: flex; justify-content: center; align-items: center; touch-action: manipulation; }
+        .screen { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
+        .active { display: flex; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* HEART LOADER */
+        .heart-btn { width: 120px; height: 120px; border-radius: 50%; border: 3px solid #333; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .ring { position: absolute; top: -3px; left: -3px; width: 120px; height: 120px; transform: rotate(-90deg); }
+        .ring circle { fill: transparent; stroke: var(--pink); stroke-width: 4; stroke-dasharray: 377; stroke-dashoffset: 377; transition: stroke-dashoffset 0.1s linear; }
+        .heart-icon { font-size: 40px; color: var(--pink); }
+
+        /* CARDS STACK */
+        .stack-container { position: relative; width: 280px; height: 380px; display: flex; align-items: center; justify-content: center; }
+        .gift-box { position: absolute; background: linear-gradient(45deg, #ff4d8d, #ff85a1); color: white; font-size: 40px; width: 100px; height: 100px; border-radius: 20px; display: flex; align-items: center; justify-content: center; z-index: 1; box-shadow: 0 0 20px var(--pink); border:none; }
+        .card { position: absolute; width: 100%; height: 100%; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; color: #333; box-shadow: 0 10px 20px rgba(0,0,0,0.5); cursor: pointer; transition: transform 0.6s ease, opacity 0.4s; z-index: 10; }
+
+        /* POLAROID */
+        .polaroid { background: white; padding: 10px 10px 50px 10px; width: 85%; max-width: 300px; box-shadow: 0 15px 30px rgba(0,0,0,0.8); transform: rotate(-2deg); }
+        .polaroid img { width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; }
+        .polaroid p { color: #333; margin-top: 15px; font-style: italic; }
+
+        /* 3D DIARY FOR MOBILE */
+        .book-container { perspective: 1000px; width: 280px; height: 380px; margin-top: 10px; }
+        .book { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1.2s; transform-origin: left; }
+        .book.open { transform: rotateY(-150deg); }
+        .book-page { position: absolute; width: 100%; height: 100%; top: 0; left: 0; backface-visibility: hidden; border-radius: 5px; }
+        .front { background: #2c3e50; z-index: 2; border-left: 10px solid #1a252f; display: flex; flex-direction: column; align-items: center; }
+        .front img { width: 85%; height: 70%; object-fit: cover; margin-top: 15%; border: 2px solid #ffd700; }
+        .front-title { color: #ffd700; margin-top: 10px; font-weight: bold; }
+        .back { background: #fffdf5; color: #333; transform: rotateY(180deg); padding: 20px; text-align: left; overflow-y: auto; border-left: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="music.mp3" loop></audio>
+
+    <div id="screen1" class="screen active">
+        <h2 style="color: var(--pink)">A little surprise for you</h2>
+        <div class="heart-btn" id="heartBtn">
+            <svg class="ring"><circle id="progress" cx="60" cy="60" r="60"></circle></svg>
+            <div class="heart-icon">❤️</div>
+        </div>
+        <p style="margin-top:20px; opacity: 0.7;">Tap and hold</p>
+    </div>
+
+    <div id="screen2" class="screen">
+        <h2 style="margin-bottom: 30px;">Clear the distractions...</h2>
+        <div class="stack-container">
+            <button class="gift-box" onclick="nextScreen(3)">🎁</button>
+            <div class="card" style="background:#ffeb3b; z-index: 14;" onclick="removeCard(this, 'right')">Work 💼</div>
+            <div class="card" style="background:#03a9f4; z-index: 13;" onclick="removeCard(this, 'left')">Stress 🧠</div>
+            <div class="card" style="background:#f48fb1; z-index: 12;" onclick="removeCard(this, 'up')">Bad Days ☁️</div>
+            <div class="card" style="background:#a5d6a7; z-index: 11;" onclick="removeCard(this, 'down')">Distance 📍</div>
+        </div>
+    </div>
+
+    <div id="screen3" class="screen">
+        <h2 style="margin-bottom: 20px;">Some moments from this year</h2>
+        <div class="polaroid" onclick="changePhoto()">
+            <img id="displayImg" src="photo1.jpg">
+            <p>Tap the photo to continue</p>
+        </div>
+    </div>
+
+    <div id="screen4" class="screen">
+        <h2 style="color: var(--pink); margin-bottom: 15px;">For my Cutiepie :)</h2>
+        <div class="book-container" onclick="openBook()">
+            <div class="book" id="myBook">
+                <div class="book-page front">
+                    <img src="photo1.jpg">
+                    <div class="front-title">Our Story 2026</div>
+                </div>
+                <div class="book-page back">
+                    <h3 style="text-align: center;">Happy New Year!</h3>
+                    <p>I hope this year brings you calm mornings, peaceful nights, and little moments that make you smile without any reason.</p>
+                    <p>No matter what this year holds for you, I hope you always feel supported, valued, and understood.</p>
+                    <p>You are my greatest blessing.</p>
+                    <p style="text-align: right; font-weight: bold; margin-top: 15px;">- Yours Always ❤️</p>
+                </div>
+            </div>
+        </div>
+        <p style="margin-top: 15px; opacity: 0.6;">Tap the diary to read</p>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        let timer, val = 377;
+        const prog = document.getElementById('progress');
+
+        function start() {
+            music.play().catch(() => {});
+            timer = setInterval(() => {
+                val -= 4;
+                if (val <= 0) { clearInterval(timer); nextScreen(2); }
+                prog.style.strokeDashoffset = val;
+            }, 20);
+        }
+        function stop() { clearInterval(timer); val = 377; prog.style.strokeDashoffset = val; }
+
+        document.getElementById('heartBtn').addEventListener('mousedown', start);
+        document.getElementById('heartBtn').addEventListener('touchstart', (e) => { e.preventDefault(); start(); });
+        document.getElementById('heartBtn').addEventListener('mouseup', stop);
+        document.getElementById('heartBtn').addEventListener('touchend', stop);
+
+        function removeCard(el, dir) {
+            const anims = { right: 'translateX(600px) rotate(45deg)', left: 'translateX(-600px) rotate(-45deg)', up: 'translateY(-700px)', down: 'translateY(700px)' };
+            el.style.transform = anims[dir];
+            el.style.opacity = '0';
+        }
+
+        let pIndex = 1;
+        function changePhoto() {
+            pIndex++;
+            if(pIndex <= 4) { document.getElementById('displayImg').src = `photo${pIndex}.jpg`; }
+            else { nextScreen(4); }
+        }
+
+        function openBook() { document.getElementById('myBook').classList.toggle('open'); }
+        function nextScreen(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen'+n).classList.add('active');
+        }
+    </script>
+</body>
+</html>
